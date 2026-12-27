@@ -1,0 +1,24 @@
+# 매일 자정(한국 시간) 스킬별 누적 다운로드 수를 stats 브랜치의 stats.json에 적는다. 관리자 화면이 날짜별 횟수를 그릴 때 쓴다.
+name: downloads
+on:
+  schedule:
+    - cron: "3 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - run: |
+          set -euo pipefail
+          # 예약 실행은 늦을 수 있어 두 시간을 빼고 날짜를 정한다(자정 직후 실행 = 전날 마감)
+          D=$(TZ=Asia/Seoul date -d '-2 hours' +%F)
+          N=$(gh api "repos/$R/releases?per_page=100" --paginate | jq -cs 'add | [.[].assets[] | {k: .name, n: .download_count}] | group_by(.k) | map({key: .[0].k, value: (map(.n) | add)}) | from_entries')
+          gh api "repos/$R/contents/stats.json?ref=stats" > now.json
+          jq -r .content now.json | base64 -d | jq --arg d "$D" --argjson n "$N" '. + {($d): $n}' > stats.json
+          gh api -X PUT "repos/$R/contents/stats.json" -f message="$D" -f branch=stats -f sha="$(jq -r .sha now.json)" -f content="$(base64 -w0 stats.json)" --jq .commit.sha
+          cat stats.json
