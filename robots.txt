@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dohwa1.github.io/egoless/sitemap.xml
