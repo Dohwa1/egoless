@@ -9,8 +9,11 @@
     "egoless-tempo.zip": 0
   },
   "2026-12-29": {
-    "egoless-graphx.zip": 3,
-    "egoless-movement.zip": 1,
-    "egoless-tempo.zip": 2
+    "egoless-graphx.zip": 7,
+    "egoless-mapx.zip": 3,
+    "egoless-movement.zip": 5,
+    "egoless-paperx.zip": 6,
+    "egoless-retrox.zip": 4,
+    "egoless-tempo.zip": 6
   }
 }
